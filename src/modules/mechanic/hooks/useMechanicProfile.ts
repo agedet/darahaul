@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useUserAuth } from "@/modules/authentication/providers/context/useAuthContext";
 
 export interface MechanicProfile {
@@ -21,21 +22,25 @@ export interface MechanicProfile {
 export const useMechanicProfile = () => {
   const { user, isLoading } = useUserAuth();
 
-  const profile: MechanicProfile | null = user
-    ? {
-        id: user.id,
-        companyName: "",
-        email: user.email,
-        firstName: user.firstName ?? "",
-        lastName: user.lastName ?? "",
-        jobTitle: "",
-        specialization: user.mechanic?.specialty ?? "",
-        phoneNumber: user.phoneNumber ?? "",
-        certifications: user.mechanic?.certifications ?? null,
-        yearsOfExperience: user.mechanic?.yearsOfExperience ?? null,
-        hourlyRate: user.mechanic?.hourlyRate ?? null,
-      }
-    : null;
+  const profile: MechanicProfile | null = useMemo(
+    () =>
+      user
+        ? {
+            id: user.id,
+            companyName: "",
+            email: user.email,
+            firstName: user.firstName ?? "",
+            lastName: user.lastName ?? "",
+            jobTitle: "",
+            specialization: user.mechanic?.specialty ?? "",
+            phoneNumber: user.phoneNumber ?? "",
+            certifications: user.mechanic?.certifications ?? null,
+            yearsOfExperience: user.mechanic?.yearsOfExperience ?? null,
+            hourlyRate: user.mechanic?.hourlyRate ?? null,
+          }
+        : null,
+    [user],
+  );
 
   return {
     profile,

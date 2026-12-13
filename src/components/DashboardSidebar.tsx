@@ -136,11 +136,12 @@ export const DashboardSidebar = ({ role: roleProp }: DashboardSidebarProps) => {
           <NavLink
             key={link.to}
             to={link.to}
+            end={link.end}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 rounded-lg px-4 py-2.5 font-medium font-inter text-sm text-muted-foreground transition-all hover:bg-muted hover:text-foreground",
+                "flex items-center gap-3 rounded-lg px-4 py-2.5 font-medium font-inter text-sm text-muted-foreground transition-all hover:bg-black hover:text-white",
                 {
-                  "bg-muted text-foreground": isActive,
+                  "bg-black text-white": isActive,
                   "px-2 justify-center": !isExpanded,
                 }
               )
@@ -158,10 +159,10 @@ export const DashboardSidebar = ({ role: roleProp }: DashboardSidebarProps) => {
       </nav>
 
       {/* User Profile Section */}
-      <div className="mt-auto border-t pt-4">
+      <div className={cn("mt-auto border-t pt-4 pb-4", isExpanded ? "px-4" : "px-2")}>
         <div className={cn(
-          "px-4 py-3 bg-muted/50 rounded-lg mx-4 mb-4",
-          !isExpanded && "px-2 mx-2"
+          "px-4 py-3 bg-muted/50 rounded-lg mb-4",
+          !isExpanded && "px-2"
         )}>
           <div className="flex items-center gap-3">
             {isExpanded && (
@@ -181,20 +182,22 @@ export const DashboardSidebar = ({ role: roleProp }: DashboardSidebarProps) => {
                 </div>
               </div>
             )}
-             <Button
-               variant="ghost"
-               size="sm"
-               className={cn(
-                 "h-8 w-8 p-0",
-                 isExpanded ? "" : "mx-auto"
-               )}
-               onClick={() => setShowLogoutModal(true)}
-               title="Log out"
-             >
-                 <LogOut className="h-4 w-4 text-muted-foreground" />
-             </Button>
           </div>
         </div>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn(
+            "rounded-lg bg-red-600 text-white hover:bg-red-700 hover:text-white font-medium font-inter text-sm",
+            isExpanded ? "w-full" : "h-10 w-10 mx-auto px-0"
+          )}
+          onClick={() => setShowLogoutModal(true)}
+          title="Log out"
+        >
+          <LogOut className={cn("h-4 w-4", isExpanded && "mr-2")} />
+          {isExpanded && <span>Logout</span>}
+        </Button>
       </div>
 
       {/* Logout Confirmation Dialog */}

@@ -21,7 +21,15 @@ import {
   PaginationContent,
   PaginationItem,
 } from "@/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { LoadingSpinner } from "@/components/ui/loading";
+import { PAGE_SIZE_OPTIONS } from "@/hooks/useClientPagination";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -53,7 +61,7 @@ export function DataTable<TData, TValue>({
   toolbar,
   pagination,
   onPageChange,
-  onPageSizeChange: _onPageSizeChange, // Prefix with underscore to indicate it's intentionally unused in this component
+  onPageSizeChange,
   loading = false,
   onRowClick,
   // Destructure the prop here so you can use it
@@ -88,7 +96,7 @@ export function DataTable<TData, TValue>({
         {title && (
           <h3 className="font-semibold text-lg text-card-foreground">
             {title}{" "}
-            <span className="text-muted-foreground text-sm p-[4px] bg-muted rounded-md ">
+            <span className="text-white text-sm p-[4px] bg-primary rounded-full">
               {totalItems}
             </span>
           </h3>
@@ -167,6 +175,28 @@ export function DataTable<TData, TValue>({
 
       <div className="flex items-center justify-between p-4 border-t">
         <div className="flex items-center gap-4">
+          {pagination && onPageSizeChange && (
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground whitespace-nowrap">
+                Rows per page
+              </span>
+              <Select
+                value={String(pagination.limit)}
+                onValueChange={(value) => onPageSizeChange(Number(value))}
+              >
+                <SelectTrigger className="h-8 w-[72px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {pagination && (
             <p className="text-sm text-muted-foreground">
               {pagination.page} of {pagination.totalPages}{" "}

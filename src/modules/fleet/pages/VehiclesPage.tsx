@@ -1,14 +1,17 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Edit, Plus, Trash2, Truck } from "lucide-react";
+import { Edit, Plus, Trash2, Truck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/DataTable";
 import { DashboardButton } from "@/components/DashboardButton";
 import { ConfirmationDialog } from "@/components/common/ConfirmDialog";
+import { AssignVehicleDialog } from "@/components/common/AssignVehicleDialog";
 import { LoadingScreen } from "@/components/ui/loading";
+import { useClientPagination } from "@/hooks/useClientPagination";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useFleetVehicles } from "../hooks/useFleetVehicles";
 import {
   VEHICLE_CATEGORIES,
@@ -56,6 +59,11 @@ const VehiclesPage = () => {
     null
   );
   const [isDeleting, setIsDeleting] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
+
+  const { canAddEditVehicles: canAssignVehicle } = usePermissions();
+  const { pagedData, pagination, setPage, setPageSize } =
+    useClientPagination(vehicles);
 
   const columns = useMemo<ColumnDef<FleetVehicle>[]>(
     () => [
@@ -151,10 +159,17 @@ const VehiclesPage = () => {
   const handleDelete = async () => {
     if (!vehicleToDelete) return;
     setIsDeleting(true);
-    deleteVehicle(vehicleToDelete.id);
-    toast.success("Vehicle removed from fleet");
-    setIsDeleting(false);
-    setVehicleToDelete(null);
+    try {
+      await deleteVehicle(vehicleToDelete.id);
+      toast.success("Vehicle removed from fleet");
+      setVehicleToDelete(null);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to delete vehicle"
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (loading) {
@@ -169,22 +184,34 @@ const VehiclesPage = () => {
             Fleet Vehicles
           </h2>
           <p className="text-muted-foreground text-sm font-normal mt-1">
-            Manage your company&apos;s vehicles. Assign them to drivers and send
-            faulty ones in for repairs.
+            Manage your company&apos;s vehicles. Assign them to drivers and send faulty ones in for repairs.
           </p>
         </div>
-        <DashboardButton
-          icon={Plus}
-          onClick={() => navigate(`${basePath}/new`)}
-        >
-          Add Vehicle
-        </DashboardButton>
+
+        <div className="flex items-center gap-2">
+          {canAssignVehicle && (
+            <Button variant="outline" onClick={() => setAssignOpen(true)}>
+              <UserPlus className="h-4 w-4 mr-2" />
+              Assign Vehicle
+            </Button>
+          )}
+
+          <DashboardButton
+            icon={Plus}
+            onClick={() => navigate(`${basePath}/new`)}
+          >
+            Add Vehicle
+          </DashboardButton>
+        </div>
       </div>
 
       <DataTable
         columns={columns}
-        data={vehicles}
+        data={pagedData}
         title="Vehicles"
+        pagination={pagination}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
       />
 
       <ConfirmationDialog
@@ -198,6 +225,8 @@ const VehiclesPage = () => {
         isProcessing={isDeleting}
         itemName={vehicleToDelete?.name}
       />
+
+      <AssignVehicleDialog open={assignOpen} onOpenChange={setAssignOpen} />
     </div>
   );
 };

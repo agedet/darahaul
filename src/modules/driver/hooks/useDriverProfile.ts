@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useUserAuth } from "@/modules/authentication/providers/context/useAuthContext";
 
 export interface DriverProfile {
@@ -21,21 +22,25 @@ export interface DriverProfile {
 export const useDriverProfile = () => {
   const { user, isLoading } = useUserAuth();
 
-  const profile: DriverProfile | null = user
-    ? {
-        id: user.id,
-        companyName: "",
-        email: user.email,
-        firstName: user.firstName ?? "",
-        lastName: user.lastName ?? "",
-        jobTitle: "",
-        phoneNumber: user.phoneNumber ?? "",
-        licenseNumber: user.driver?.licenseNumber ?? null,
-        address: user.driver?.address ?? null,
-        emergencyPhone: user.driver?.emergencyPhone ?? null,
-        emergencyContactName: user.driver?.emergencyContactName ?? null,
-      }
-    : null;
+  const profile: DriverProfile | null = useMemo(
+    () =>
+      user
+        ? {
+            id: user.id,
+            companyName: "",
+            email: user.email,
+            firstName: user.firstName ?? "",
+            lastName: user.lastName ?? "",
+            jobTitle: "",
+            phoneNumber: user.phoneNumber ?? "",
+            licenseNumber: user.driver?.licenseNumber ?? null,
+            address: user.driver?.address ?? null,
+            emergencyPhone: user.driver?.emergencyPhone ?? null,
+            emergencyContactName: user.driver?.emergencyContactName ?? null,
+          }
+        : null,
+    [user],
+  );
 
   return {
     profile,

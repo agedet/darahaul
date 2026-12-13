@@ -16,6 +16,6 @@ export const URLS = {
     ADMIN_DASHBOARD: '/admin/dashboard',
     SUPER_ADMIN_DASHBOARD: '/super-admin/dashboard',
     SUPER_ADMIN_USER_MANAGEMENT: '/super-admin/user-management',
-    MECHANIC_DASHBOARD: '/mechanic',
-    DRIVER_DASHBOARD: '/driver',
+    MECHANIC_DASHBOARD: '/mechanic/dashboard',
+    DRIVER_DASHBOARD: '/driver/dashboard',
 }

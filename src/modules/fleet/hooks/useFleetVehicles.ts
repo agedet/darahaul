@@ -1,56 +1,52 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import FleetService from "@/services/fleet";
-import type { FleetVehicle, FleetVehicleInput } from "@/lib/types";
+
+const FLEET_VEHICLES_KEY = ["fleet", "vehicles"] as const;
 
 export const useFleetVehicles = () => {
-  const [vehicles, setVehicles] = useState<FleetVehicle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const refetch = useCallback(() => {
-    setVehicles(FleetService.list());
-    setLoading(false);
-  }, []);
+  const vehiclesQuery = useQuery({
+    queryKey: FLEET_VEHICLES_KEY,
+    queryFn: () => FleetService.list(),
+  });
 
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: FLEET_VEHICLES_KEY });
 
-  const createVehicle = useCallback(
-    (input: FleetVehicleInput) => {
-      const vehicle = FleetService.create(input);
-      refetch();
-      return vehicle;
-    },
-    [refetch]
-  );
+  const createMutation = useMutation({
+    mutationFn: (formData: FormData) => FleetService.create(formData),
+    onSuccess: invalidate,
+  });
 
-  const updateVehicle = useCallback(
-    (id: string, input: Partial<FleetVehicleInput>) => {
-      const vehicle = FleetService.update(id, input);
-      refetch();
-      return vehicle;
-    },
-    [refetch]
-  );
+  const updateMutation = useMutation({
+    mutationFn: ({ id, formData }: { id: string; formData: FormData }) =>
+      FleetService.update(id, formData),
+    onSuccess: invalidate,
+  });
 
-  const deleteVehicle = useCallback(
-    (id: string) => {
-      const removed = FleetService.remove(id);
-      if (removed) refetch();
-      return removed;
-    },
-    [refetch]
-  );
-
-  const getVehicle = useCallback((id: string) => FleetService.getById(id), []);
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => FleetService.remove(id),
+    onSuccess: invalidate,
+  });
 
   return {
-    vehicles,
-    loading,
-    refetch,
-    createVehicle,
-    updateVehicle,
-    deleteVehicle,
-    getVehicle,
+    vehicles: vehiclesQuery.data ?? [],
+    loading: vehiclesQuery.isLoading,
+    error: vehiclesQuery.error,
+    refetch: () => vehiclesQuery.refetch(),
+    createVehicle: (formData: FormData) => createMutation.mutateAsync(formData),
+    updateVehicle: (id: string, formData: FormData) =>
+      updateMutation.mutateAsync({ id, formData }),
+    deleteVehicle: (id: string) => deleteMutation.mutateAsync(id),
   };
+};
+
+/** Single vehicle detail — used by the edit form. */
+export const useFleetVehicle = (id?: string) => {
+  return useQuery({
+    queryKey: [...FLEET_VEHICLES_KEY, id],
+    queryFn: () => FleetService.getById(id!),
+    enabled: !!id,
+  });
 };

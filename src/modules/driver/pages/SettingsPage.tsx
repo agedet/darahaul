@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import ProfileTab from "./settings/ProfileTab";
+import LeaveManagement from "./settings/LeaveManagement";
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState("profile");
@@ -10,7 +11,7 @@ const SettingsPage = () => {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-        <p className="text-muted-foreground mt-2">
+        <p className="text-muted-foreground">
           Manage your account settings and preferences here.
         </p>
       </div>
@@ -21,32 +22,36 @@ const SettingsPage = () => {
         onValueChange={setActiveTab}
         className="space-y-6"
       >
-        <TabsList className="flex items-center">
-          <TabsTrigger value="profile" className="w-fit">
+        <TabsList
+          variant="line"
+          className="h-auto w-full justify-start gap-0 rounded-none bg-transparent p-0"
+        >
+          <TabsTrigger
+            value="profile"
+            className="flex-none rounded-none px-4 pb-3 pt-2 text-foreground after:opacity-100 after:bg-border data-active:after:bg-foreground group-data-horizontal/tabs:after:bottom-0"
+          >
             Profile
           </TabsTrigger>
-          {/* <TabsTrigger value="calendar" className="w-fit">
-            Link Calendar
+
+          <TabsTrigger
+            value="leave"
+            className="flex-none rounded-none px-4 pb-3 pt-2 text-foreground after:opacity-100 after:bg-border data-active:after:bg-foreground group-data-horizontal/tabs:after:bottom-0"
+          >
+            Leave
           </TabsTrigger>
-          <TabsTrigger value="call-hours" className="w-fit">
-            Transfer Availability
-          </TabsTrigger> */}
         </TabsList>
+
+        {/* Content */}
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="">
           <ProfileTab />
         </TabsContent>
 
-        {/* Link Calendar Tab */}
-        {/* <TabsContent value="calendar" className="space-y-6">
-          <LinkCalendarTab />
-        </TabsContent> */}
-
-        {/* Call Availability Tab */}
-        {/* <TabsContent value="call-hours" className="space-y-6">
-          <CallAvailabilityTab />
-        </TabsContent> */}
+        {/* Leave Tab */}
+         <TabsContent value="leave" className="space-y-6">
+          <LeaveManagement />
+        </TabsContent> 
       </Tabs>
     </div>
   );

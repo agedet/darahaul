@@ -36,13 +36,13 @@ export const ROLE_ROUTES: Record<UserRole, RoleRouteConfig> = {
   },
   Driver: {
     prefix: '/driver',
-    dashboard: '/driver',
+    dashboard: '/driver/dashboard',
     login: '/auth/login',
     allowedPaths: ['/driver'],
   },
   Mechanic: {
     prefix: '/mechanic',
-    dashboard: '/mechanic',
+    dashboard: '/mechanic/dashboard',
     login: '/auth/login',
     allowedPaths: ['/mechanic'],
   },

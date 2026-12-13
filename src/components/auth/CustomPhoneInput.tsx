@@ -17,13 +17,13 @@ export const CustomPhoneInput: React.FC<PhoneNumberInputProps> = ({
       <PhoneInput
         defaultCountry="NG"
         value={value}
-        className="rounded-md h-full min-h-11 px-4"
+        className="h-10 pl-3 pt-0 pb-0"
         autoComplete="tel"
         onChange={(value) => onChange(value || "")}
         style={{
           border: "1px solid #DBDFE6",
           borderRadius: "5px",
-          fontSize: "14px",
+          fontSize: "13px",
         }}
       />
     </div>

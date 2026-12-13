@@ -104,8 +104,8 @@ const ProfileTab = () => {
 
   return (
     <div>
-      <div className="border-b mb-6">
-        <h3 className="text-base font-semibold py-2">Personal Details</h3>
+      <div className="border-b mb-6 pb-2">
+        <h3 className="text-base font-semibold">Personal Details</h3>
         <p className="text-sm text-muted-foreground">
           Update your profile details here
         </p>

@@ -126,7 +126,6 @@ export const useApi = () => {
 
             // Clear onboarding data on session expiry
             const onboardingKeys = [
-            //   "onboarding_selectedPlan",
               "agreement_completed",
               "company_setup_completed",
               "onboarding_driverData",

@@ -15,12 +15,22 @@ export interface IAuthUser {
   role: string;
 }
 
+export type DriverVerificationStatus = "Pending" | "Approved" | "Rejected";
+
 export interface IDriverProfile {
   licenseNumber?: string | null;
   address?: string | null;
   emergencyPhone?: string | null;
   dateOfBirth?: string | null;
   emergencyContactName?: string | null;
+  middleName?: string | null;
+  age?: number | null;
+  gender?: string | null;
+  height?: string | null;
+  bloodGroup?: string | null;
+  passportPhotoUrl?: string | null;
+  verificationStatus?: DriverVerificationStatus | null;
+  onboardingSubmittedAt?: string | null;
 }
 
 export interface IMechanicProfile {
