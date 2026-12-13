@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings, Truck, Users } from "lucide-react";
+import { LayoutDashboard, Settings, Truck, Users, UserRound } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "./roles";
@@ -9,11 +9,13 @@ export type NavLinkItem = {
   icon: LucideIcon;
   text: string;
   permission?: string;
+  end?: boolean;
 };
 
 const adminLinks: NavLinkItem[] = [
   { to: "/company/dashboard", icon: LayoutDashboard, text: "Dashboard" },
   { to: "/company/fleet", icon: Truck, text: "Fleet" },
+  { to: "/company/drivers", icon: UserRound, text: "Driver" },
   { to: "/company/user-management", icon: Users, text: "User Management" },
 ];
 
@@ -25,16 +27,18 @@ const adminL2Links: NavLinkItem[] = adminLinks.filter(
 export const superAdminLinks: NavLinkItem[] = [
   { to: "/admin/dashboard", icon: LayoutDashboard, text: "Dashboard" },
   { to: "/admin/fleet", icon: Truck, text: "Fleet" },
+  { to: "/admin/drivers", icon: UserRound, text: "Driver" },
   { to: "/admin/user-management", icon: Users, text: "User Management" },
 ];
 
 export const MechanicLinks: NavLinkItem[] = [
-  { to: "/mechanic", icon: LayoutDashboard, text: "Dashboard" },
+  { to: "/mechanic", icon: LayoutDashboard, text: "Dashboard", end: true },
   { to: "/mechanic/settings", icon: Settings, text: "Settings" },
 ];
 
 export const DriverLinks: NavLinkItem[] = [
-  { to: "/driver", icon: LayoutDashboard, text: "Dashboard" },
+  { to: "/driver/dashboard", icon: LayoutDashboard, text: "Dashboard", end: true },
+  { to: "/driver/profile", icon: UserRound, text: "Profile" },
   { to: "/driver/settings", icon: Settings, text: "Settings" },
 ];
 

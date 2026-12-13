@@ -205,6 +205,7 @@ export interface FleetVehicle {
   images: string[];
   status: FleetVehicleStatus;
   assignedDriverId?: string | null;
+  currentDriverName?: string | null;
   createdAt: string;
   updatedAt: string;
 }

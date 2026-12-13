@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/ui/loading";
 import { AddVehicleForm } from "@/components/forms/AddVehicleForm";
-import { useFleetVehicles } from "../hooks/useFleetVehicles";
-import type { FleetVehicle } from "@/lib/types";
+import { useFleetVehicle } from "../hooks/useFleetVehicles";
 
 const VehicleFormPage = () => {
   const { vehicleId } = useParams<{ vehicleId: string }>();
@@ -17,29 +15,17 @@ const VehicleFormPage = () => {
     ? "/admin/fleet"
     : "/company/fleet";
 
-  const { getVehicle } = useFleetVehicles();
-  const [vehicle, setVehicle] = useState<FleetVehicle | null>(null);
-  const [loading, setLoading] = useState(isEdit);
-  const [notFound, setNotFound] = useState(false);
-
-  useEffect(() => {
-    if (!isEdit) return;
-    const found = getVehicle(vehicleId);
-    if (found) {
-      setVehicle(found);
-    } else {
-      setNotFound(true);
-    }
-    setLoading(false);
-  }, [isEdit, vehicleId, getVehicle]);
+  const { data: vehicle, isLoading, isError } = useFleetVehicle(
+    isEdit ? vehicleId : undefined
+  );
 
   const goBack = () => navigate(basePath);
 
-  if (loading) {
+  if (isEdit && isLoading) {
     return <LoadingScreen message="Loading vehicle details..." />;
   }
 
-  if (notFound) {
+  if (isEdit && (isError || !vehicle)) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
         <p className="text-gray-600">Vehicle not found</p>
@@ -75,7 +61,7 @@ const VehicleFormPage = () => {
 
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <AddVehicleForm
-          vehicle={vehicle}
+          vehicle={vehicle ?? null}
           onSuccess={goBack}
           onCancel={goBack}
         />

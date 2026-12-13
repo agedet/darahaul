@@ -24,6 +24,14 @@ export interface CreateInvitationPayload {
   phone_number?: string;
 }
 
+export interface UpdateInvitationPayload {
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  role?: string;
+  phone_number?: string;
+}
+
 const ADMIN_INVITE_ROLES = ["Super_Admin", "Admin_L1", "Admin_L2"];
 
 const invitationsKeys = {
@@ -55,6 +63,22 @@ export const useCreateInvitation = () => {
   });
 };
 
+export const useUpdateInvitation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateInvitationPayload;
+    }) => Api.patch<Invitation>(`/invitations/${id}`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: invitationsKeys.all });
+    },
+  });
+};
+
 export const useRevokeInvitation = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -70,7 +94,7 @@ export const useResendInvitation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      Api.post<Invitation>(`/invitations/${id}/resend`),
+      Api.post<Invitation>(`/invitations/${id}/resend`, {}),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: invitationsKeys.all });
     },

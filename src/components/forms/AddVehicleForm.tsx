@@ -15,7 +15,6 @@ import FleetService from "@/services/fleet";
 import {
   VEHICLE_CATEGORIES,
   type FleetVehicle,
-  type FleetVehicleInput,
 } from "@/lib/types";
 
 const MAX_IMAGES = 6;
@@ -30,15 +29,15 @@ const vehicleSchema = z.object({
       message: "Description must be at least 10 characters",
     })
     .optional(),
-  make: z.string().optional(),
-  model: z.string().optional(),
+  make: z.string().min(1, "Make is required"),
+  model: z.string().min(1, "Model is required"),
   year: z
     .string()
     .optional()
     .refine((v) => v === undefined || v === "" || /^\d{4}$/.test(v), {
       message: "Enter a valid 4-digit year",
     }),
-  plateNumber: z.string().optional(),
+  plateNumber: z.string().min(1, "Plate number is required"),
   color: z.string().optional(),
 });
 
@@ -57,17 +56,13 @@ interface PendingImage {
   preview: string;
 }
 
-const toInput = (values: VehicleFormValues): FleetVehicleInput => ({
-  name: values.name.trim(),
-  category: values.category,
-  description: values.description?.trim() ?? "",
-  make: values.make?.trim() || undefined,
-  model: values.model?.trim() || undefined,
-  year: values.year ? parseInt(values.year, 10) : undefined,
-  plateNumber: values.plateNumber?.trim() || undefined,
-  color: values.color?.trim() || undefined,
-  images: [],
-});
+const appendIfPresent = (
+  fd: FormData,
+  key: string,
+  value: string | undefined
+) => {
+  if (value !== undefined) fd.append(key, value);
+};
 
 /**
  * Form to add a vehicle and its details to the fleet.
@@ -143,22 +138,21 @@ export const AddVehicleForm = ({
   async function onSubmit(values: VehicleFormValues) {
     try {
       setIsSubmitting(true);
-      const newImageUrls = await FleetService.filesToDataUrls(
-        pendingImages.map((p) => p.file)
-      );
-      const input: FleetVehicleInput = {
-        ...toInput(values),
-        images: [...existingImages, ...newImageUrls],
-      };
+      const formData = new FormData();
+      formData.append("name", values.name.trim());
+      formData.append("category", values.category);
+      formData.append("description", values.description?.trim() ?? "");
+      appendIfPresent(formData, "make", values.make?.trim());
+      appendIfPresent(formData, "model", values.model?.trim());
+      appendIfPresent(formData, "year", values.year || undefined);
+      appendIfPresent(formData, "plateNumber", values.plateNumber?.trim());
+      appendIfPresent(formData, "color", values.color?.trim());
+      formData.append("existingImages", JSON.stringify(existingImages));
+      pendingImages.forEach((p) => formData.append("images", p.file));
 
       const saved = isEdit
-        ? FleetService.update(vehicle.id, input)
-        : FleetService.create(input);
-
-      if (!saved) {
-        toast.error("Vehicle not found");
-        return;
-      }
+        ? await FleetService.update(vehicle.id, formData)
+        : await FleetService.create(formData);
 
       toast.success(
         isEdit ? "Vehicle updated successfully!" : "Vehicle added to fleet!"

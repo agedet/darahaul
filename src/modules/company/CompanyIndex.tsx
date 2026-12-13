@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { DashboardLayout } from "@/components/layouts/DashboardLayout";
 // import { CreateProductPage } from "./pages/dashboard/products/CreateProductPage";
 // import { EditProductPage } from "./pages/dashboard/products/EditProductPage";
@@ -9,6 +9,11 @@ import DashboardPage from "./pages/dashboard/DashboardPage";
 import VehiclesPage from "@/modules/fleet/pages/VehiclesPage";
 import VehicleFormPage from "@/modules/fleet/pages/VehicleFormPage";
 import UserManagementPage from "@/modules/user-management/UserManagementPage";
+import DriversPage from "@/modules/drivers/DriversPage";
+import DriverDetailPage from "@/modules/drivers/DriverDetailPage";
+import VerificationsTab from "@/modules/drivers/components/VerificationsTab";
+import AssignmentsTab from "@/modules/drivers/components/AssignmentsTab";
+import ReportsTab from "@/modules/drivers/components/ReportsTab";
 // import { useEffect } from "react";
 // import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 // import { OnboardingProvider } from "./pages/onboarding/context/OnboardingContext";
@@ -101,6 +106,20 @@ const CompanyIndex = () => {
             <Route path="fleet/new" element={<VehicleFormPage />} />
             <Route path="fleet/:vehicleId/edit" element={<VehicleFormPage />} />
             <Route path="user-management" element={<UserManagementPage />} />
+            <Route path="drivers" element={<DriversPage />}>
+              <Route index element={<Navigate to="verifications" replace />} />
+              <Route path="verifications" element={<VerificationsTab />} />
+              <Route
+                path="verifications/:driverId"
+                element={<DriverDetailPage />}
+              />
+              <Route path="assignments" element={<AssignmentsTab />} />
+              <Route path="reports" element={<ReportsTab />} />
+            </Route>
+            <Route
+              path="driver-verifications"
+              element={<Navigate to="/company/drivers/verifications" replace />}
+            />
             
             {/* <Route path="products" element={<ProductsPage />} /> */}
             {/* <Route path="products/create" element={<CreateProductPage />} /> */}

@@ -5,6 +5,7 @@ import { URLS } from "@/utils/routes";
 import { requiresOnboarding } from "@/lib/roles";
 import { useEffect } from "react";
 import { LoadingScreen } from "@/components/ui/loading";
+import logo from "@/assets/darahaul-logo-black.png";
 
 const Index = () => {
     const navigate = useNavigate();
@@ -33,12 +34,17 @@ const Index = () => {
     if (!isAuthenticated) {
         return (
             <div className="flex flex-col h-screen items-center justify-center">
+                <img 
+                    src={logo} 
+                    alt="DaraHaul Logo" 
+                    className="mb-8 w-[400px] h-[100px]" 
+                />
                 <h1 className="text-2xl font-bold">Welcome to DaraHaul</h1>
                 <p className="text-gray-600">Your all-in-one business management solution</p>
                 <p className="text-gray-600">Please navigate to the appropriate section using the menu</p>
                 <button
                     onClick={() => navigate("/auth/login")}
-                    className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">f xz
+                    className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90">
                     Get Started
                 </button>
             </div>

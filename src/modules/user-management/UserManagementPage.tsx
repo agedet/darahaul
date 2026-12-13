@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { MailPlus, Pencil, Trash2, UserX } from "lucide-react";
+import { MailPlus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable } from "@/components/DataTable";
 import { LoadingPage } from "@/components/ui/loading";
+import { useClientPagination } from "@/hooks/useClientPagination";
 import { useUserAuth } from "@/modules/authentication/providers/context/useAuthContext";
 import { ROLE_DISPLAY_NAMES, normalizeRole } from "@/lib/roles";
 
 import { InviteUserDialog } from "./components/InviteUserDialog";
 import { EditUserDialog } from "./components/EditUserDialog";
+import { EditInvitationDialog } from "./components/EditInvitationDialog";
 import {
   useInvitations,
   useResendInvitation,
@@ -74,6 +76,9 @@ const UserManagementPage = () => {
 
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [editingInvitation, setEditingInvitation] =
+    useState<Invitation | null>(null);
+  const [invitationEditOpen, setInvitationEditOpen] = useState(false);
 
   const {
     data: users = [],
@@ -89,6 +94,19 @@ const UserManagementPage = () => {
   const deleteUser = useDeleteUser();
   const revokeInvitation = useRevokeInvitation();
   const resendInvitation = useResendInvitation();
+
+  const {
+    pagedData: pagedUsers,
+    pagination: usersPagination,
+    setPage: setUsersPage,
+    setPageSize: setUsersPageSize,
+  } = useClientPagination(users);
+  const {
+    pagedData: pagedInvitations,
+    pagination: invitationsPagination,
+    setPage: setInvitationsPage,
+    setPageSize: setInvitationsPageSize,
+  } = useClientPagination(invitations);
 
   const inviteRoleOptions = isSuperAdmin
     ? INVITE_ROLE_OPTIONS
@@ -233,7 +251,7 @@ const UserManagementPage = () => {
         id: "actions",
         header: "",
         cell: ({ row }) => {
-          if (row.original.status !== "PENDING")
+          if (row.original.status !== "Pending")
             return <span className="text-muted-foreground text-sm">—</span>;
 
           const isAdminRoleInvite = [
@@ -242,6 +260,7 @@ const UserManagementPage = () => {
             "Admin_L2",
           ].includes(normalizeRole(row.original.role) ?? "");
           const canResend = isSuperAdmin || !isAdminRoleInvite;
+          const canEdit = canResend;
 
           return (
             <div className="flex items-center gap-1">
@@ -262,21 +281,39 @@ const UserManagementPage = () => {
                   <MailPlus className="h-4 w-4 mr-1" /> Resend
                 </Button>
               )}
+              {canEdit && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setEditingInvitation(row.original);
+                    setInvitationEditOpen(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
-                size="sm"
+                size="icon"
                 className="text-destructive"
                 disabled={revokeInvitation.isPending}
                 onClick={async () => {
+                  if (
+                    !window.confirm(
+                      `Delete invitation for ${row.original.email}? They will no longer be able to accept it.`
+                    )
+                  )
+                    return;
                   try {
                     await revokeInvitation.mutateAsync(row.original.id);
-                    toast.success("Invitation revoked");
+                    toast.success("Invitation deleted");
                   } catch (e: any) {
-                    toast.error(e?.message || "Failed to revoke invitation");
+                    toast.error(e?.message || "Failed to delete invitation");
                   }
                 }}
               >
-                <UserX className="h-4 w-4 mr-1" /> Revoke
+                <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           );
@@ -334,17 +371,33 @@ const UserManagementPage = () => {
       </div>
 
       <Tabs defaultValue="users" className="w-full">
-        <TabsList>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="invitations">Invitations</TabsTrigger>
+        <TabsList
+          variant="line"
+          className="h-auto w-full justify-start gap-0 rounded-none bg-transparent p-0"
+        >
+          <TabsTrigger
+            value="users"
+            className="flex-none rounded-none px-4 pb-3 pt-2 text-foreground after:opacity-100 after:bg-border data-active:after:bg-foreground group-data-horizontal/tabs:after:bottom-0"
+          >
+            Users
+          </TabsTrigger>
+          <TabsTrigger
+            value="invitations"
+            className="flex-none rounded-none px-4 pb-3 pt-2 text-foreground after:opacity-100 after:bg-border data-active:after:bg-foreground group-data-horizontal/tabs:after:bottom-0"
+          >
+            Invitations
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="users" className="mt-4">
           <DataTable
             title="Users"
             columns={userColumns}
-            data={users}
+            data={pagedUsers}
             loading={usersLoading}
+            pagination={usersPagination}
+            onPageChange={setUsersPage}
+            onPageSizeChange={setUsersPageSize}
           />
         </TabsContent>
 
@@ -352,8 +405,11 @@ const UserManagementPage = () => {
           <DataTable
             title="Invitations"
             columns={invitationColumns}
-            data={invitations}
+            data={pagedInvitations}
             loading={invitationsLoading}
+            pagination={invitationsPagination}
+            onPageChange={setInvitationsPage}
+            onPageSizeChange={setInvitationsPageSize}
           />
         </TabsContent>
       </Tabs>
@@ -363,6 +419,12 @@ const UserManagementPage = () => {
         open={editOpen}
         onOpenChange={setEditOpen}
         roleOptions={editRoleOptions}
+      />
+      <EditInvitationDialog
+        invitation={editingInvitation}
+        open={invitationEditOpen}
+        onOpenChange={setInvitationEditOpen}
+        roleOptions={inviteRoleOptions}
       />
     </div>
   );

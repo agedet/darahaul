@@ -11,6 +11,7 @@ import { requiresOnboarding } from '@/lib/roles';
 import { useUserAuth } from '@/modules/authentication/providers/context/useAuthContext';
 import AuthLayout from '@/components/auth/AuthLayout';
 import { CustomPhoneInput } from '@/components/auth/CustomPhoneInput';
+import DriverOnboardingWizard from '@/modules/driver/onboarding/DriverOnboardingWizard';
 import { Loader2 } from 'lucide-react';
 
 const validatePhoneNumber = (phone: string): boolean => {
@@ -130,6 +131,12 @@ export default function Onboarding() {
 
   if (!user || !requiresOnboarding(role)) {
     return null;
+  }
+
+  // Drivers go through the 3-step onboarding application (personal details,
+  // identity document, referee & guarantor) which triggers admin verification.
+  if (isDriver) {
+    return <DriverOnboardingWizard />;
   }
 
   return (
